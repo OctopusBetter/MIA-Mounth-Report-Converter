@@ -56,16 +56,17 @@
         <button class="btn-copy" onclick="copyToClipboard()" id="btn-copy" style="display: none;">📋 Скопіювати стовпець у буфер обміну</button>
         
         <div id="instructions" style="display: none; margin-bottom: 15px; font-size: 14px;">
-            <p>Клітинки <strong style="color:#7f8c8d;">сірого кольору</strong> — <strong>Формули ("Усього")</strong>. Вони заблоковані для редагування і при копіюванні будуть замінені на порожній рядок, щоб не пошкодити формули у Google Таблицях.</p>
+            <p>Клітинки <strong style="color:#7f8c8d;">сірого кольору</strong> — <strong>Формули ("Усього")</strong>. Їх значення тепер також копіюються (ви можете вимкнути копіювання будь-якого рядка галочкою у першому стовпчику).</p>
             <p>Перші два рядки (Місяць, Назва закладу) виділені <strong>помаранчевим</strong>. Ви можете їх змінювати, і вони збережуться, але при натисканні кнопки "Скопіювати" <strong>вони взагалі не потраплять до буфера обміну</strong>. Копіювання почнеться зі статусу підключення.</p>
             <p>Клітинки <strong style="color:#155724;">зеленого кольору</strong> успішно заповнені з файлів. Клітинки <strong style="color:#721c24;">червоного кольору</strong> не отримали даних (не вистачає файлу).</p>
         </div>
 
         <table id="result-table" style="display: none;">
             <tr>
-                <th style="width: 50px;">№</th>
+                <th style="width: 40px; text-align: center;" title="Включити в копіювання">📋</th>
+                <th style="width: 40px;">№</th>
                 <th>Назва поля (із шаблону)</th>
-                <th style="width: 200px;">Значення для вставки</th>
+                <th style="width: 250px;">Значення для вставки</th>
             </tr>
             <tbody id="table-body">
             </tbody>
@@ -145,6 +146,8 @@
                 else if (name.includes('зареєстровані в ehealth')) type = 'ehealth_ext';
                 else if (name.includes('мвтн')) type = 'mvtn';
                 else if (name.includes('діагностичні звіти')) type = 'diag_zvit';
+                else if (name.includes('медогляд') && (name.includes('(1)') || name.includes(' 1.'))) type = 'vlk';
+                else if (name.includes('медогляд')) type = 'profoglyad';
                 else if (name.includes('влк')) type = 'vlk';
                 else if (name.includes('профогляд')) type = 'profoglyad';
 
@@ -165,8 +168,8 @@
             if (!processedTypes.has('ehealth_ext')) missingTypes.push('Зареєстровані в eHealth направлення');
             if (!processedTypes.has('mvtn')) missingTypes.push('МВТН');
             if (!processedTypes.has('diag_zvit')) missingTypes.push('Створені діагностичні звіти');
-            if (!processedTypes.has('vlk')) missingTypes.push('ВЛК');
-            if (!processedTypes.has('profoglyad')) missingTypes.push('Профогляд');
+            if (!processedTypes.has('vlk')) missingTypes.push('ЛЕК (Медогляд (1))');
+            if (!processedTypes.has('profoglyad')) missingTypes.push('Профогляд (Медогляд)');
 
             let statusMsg = `Успішно оброблено файлів: ${loadedCount} з 7.`;
             if (missingTypes.length > 0) {
@@ -265,7 +268,7 @@
         function formatValue(val) {
             if (typeof val === 'number') {
                 if (val % 1 !== 0) {
-                    return val.toFixed(2).replace('.', ',');
+                    return val.toFixed(2);
                 }
                 return val.toString();
             }
@@ -273,7 +276,7 @@
                 // Если это строка с точкой, но похожа на число
                 let parsed = parseFloat(val);
                 if (!isNaN(parsed) && val.match(/^\d+\.\d+$/)) {
-                    return parsed.toFixed(2).replace('.', ',');
+                    return parsed.toFixed(2);
                 }
             }
             return val;
@@ -308,7 +311,7 @@
                 ["r3", "Статус підключення (Ні)", "text", "normal", "", null],
                 ["r4", "Співробітників (МІС)", "text", "normal", "14", null],
                 ["r5", "Співробітників (eHealth)", "text", "normal", "14", null],
-                ["r6", "Пацієнтів у МІС", "text", "normal", "4739", null],
+                ["r6", "Пацієнтів у МІС", "text", "normal", "", null],
                 
                 ["r7", "Усього проведено прийомів (Формула)", "formula", "blank", getExtractedVal('zapis', 'Всього'), 'zapis'],
                 ["r8", "Записи на прийом", "text", "normal", getExtractedVal('zapis', 'Записи на прийом'), 'zapis'],
@@ -406,12 +409,12 @@
                     if (Number.isInteger(finalVal)) {
                         finalVal = finalVal.toString();
                     } else {
-                        finalVal = finalVal.toFixed(2).replace('.', ',');
+                        finalVal = finalVal.toFixed(2);
                     }
                 } else if (typeof finalVal === 'string' && finalVal !== "" && !isNaN(parseFloat(finalVal)) && finalVal.includes('.')) {
                     let floatVal = parseFloat(finalVal);
                     if (!Number.isInteger(floatVal)) {
-                        finalVal = floatVal.toFixed(2).replace('.', ',');
+                        finalVal = floatVal.toFixed(2);
                     }
                 }
 
@@ -438,7 +441,7 @@
 
                 let inputHtml = "";
                 if (ui_type === "formula") {
-                    inputHtml = `<td><input type="text" id="${id}" value="${finalVal}" onchange="saveValue('${id}', this.value)" style="background-color: transparent; border: 1px dashed #999; color: #555; text-align: center;" title="Формула: значення лише для перегляду"></td>`;
+                    inputHtml = `<td><input type="text" id="${id}" value="${finalVal}" onchange="saveValue('${id}', this.value)" style="background-color: transparent; border: 1px dashed #999; color: #555; text-align: center;" title="Формула: значення копіюється в буфер обміну"></td>`;
                 } else if (ui_type === "yes_no") {
                     const selTak = finalVal === "ТАК" ? "selected" : "";
                     const selNi = finalVal === "НІ" ? "selected" : "";
@@ -447,11 +450,36 @@
                     const months = ["Січень", "Лютий", "Березень", "Квітень", "Травень", "Червень", "Липень", "Серпень", "Вересень", "Жовтень", "Листопад", "Грудень"];
                     let options = months.map(m => `<option value="${m}" ${finalVal === m ? "selected" : ""}>${m}</option>`).join("");
                     inputHtml = `<td><select id="${id}" onchange="saveValue('${id}', this.value)">${options}</select></td>`;
+                } else if (id === "r6") {
+                    let r6Time = localStorage.getItem('r6_time') || '';
+                    inputHtml = `<td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <input type="text" id="${id}" value="${finalVal}" onchange="saveValue('${id}', this.value)" style="flex: 1;" placeholder="Введіть кількість">
+                            <span id="r6_time_label" style="font-size: 11px; color: #666; white-space: nowrap;" title="Дата та час останнього збереження">${r6Time ? '🕒 ' + r6Time : ''}</span>
+                        </div>
+                    </td>`;
                 } else {
                     inputHtml = `<td><input type="text" id="${id}" value="${finalVal}" onchange="saveValue('${id}', this.value)"></td>`;
                 }
 
+                // Чекбокс виключення з копіювання
+                const isSkip = copy_behavior === "skip";
+                let isChecked = true;
+                const savedChk = localStorage.getItem('chk_' + id);
+                if (savedChk !== null) {
+                    isChecked = savedChk === "true";
+                }
+                let chkHtml = "";
+                if (isSkip) {
+                    chkHtml = `<td style="text-align: center; color: #bbb;" title="Рядок не потрапляє у буфер обміну">—</td>`;
+                } else {
+                    chkHtml = `<td style="text-align: center;">
+                        <input type="checkbox" id="chk_${id}" ${isChecked ? 'checked' : ''} onchange="toggleCopy('${id}', this.checked)" title="Зніміть галочку, щоб зробити рядок порожнім у буфері обміну">
+                    </td>`;
+                }
+
                 row.innerHTML = `
+                    ${chkHtml}
                     <td>${index + 1}</td>
                     <td>${label}</td>
                     ${inputHtml}
@@ -462,6 +490,17 @@
 
         function saveValue(id, val) {
             localStorage.setItem(id, val);
+            if (id === 'r6') {
+                const timeLabel = document.getElementById('r6_time_label');
+                if (val.trim() !== "") {
+                    const nowStr = new Date().toLocaleString('uk-UA', { dateStyle: 'short', timeStyle: 'short' });
+                    localStorage.setItem('r6_time', nowStr);
+                    if (timeLabel) timeLabel.innerText = '🕒 ' + nowStr;
+                } else {
+                    localStorage.removeItem('r6_time');
+                    if (timeLabel) timeLabel.innerText = '';
+                }
+            }
             const el = document.getElementById(id);
             if (el) {
                 const tr = el.closest('tr');
@@ -502,6 +541,10 @@
             }
         }
 
+        function toggleCopy(id, checked) {
+            localStorage.setItem('chk_' + id, checked);
+        }
+
         function copyToClipboard() {
             let copyText = "";
             window.templateData.forEach((item) => {
@@ -511,10 +554,14 @@
                     return;
                 }
                 
-                if (copy_behavior === "blank") {
+                const chk = document.getElementById('chk_' + id);
+                const isIncluded = chk ? chk.checked : true;
+                
+                if (!isIncluded) {
                     copyText += "\n";
                 } else {
-                    const val = document.getElementById(id).value;
+                    const el = document.getElementById(id);
+                    const val = el ? el.value : "";
                     copyText += val + "\n";
                 }
             });
