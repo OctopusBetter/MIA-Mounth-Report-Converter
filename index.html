@@ -45,6 +45,11 @@
     <div class="container">
         <h1>Конвертер звіту за місяць по МІА</h1>
         
+        <div style="margin-bottom: 15px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+            <button id="mia-auto-export-btn" type="button" style="background: #2980b9; color: #fff; border: none; padding: 12px 20px; border-radius: 6px; font-size: 15px; font-weight: bold; cursor: pointer;">🚀 Завантажити та імпортувати всі звіти з МІА</button>
+            <span id="mia-auto-status" style="font-size: 14px; color: #555;"></span>
+        </div>
+
         <label class="upload-area" id="upload-label">
             <h3 style="margin-top: 0;">📂 Натисніть тут, щоб вибрати 7 файлів .xls</h3>
             <p style="margin-bottom: 0; color: #555;">Або просто перетягніть їх сюди</p>
@@ -92,6 +97,21 @@
         const resultTable = document.getElementById('result-table');
         const instructions = document.getElementById('instructions');
         const tbody = document.getElementById('table-body');
+
+        window.importAutoReport = function(fileType, base64Data, fileName) {
+            const binary = atob(base64Data);
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) {
+                bytes[i] = binary.charCodeAt(i);
+            }
+            const workbook = XLSX.read(bytes, { type: 'array' });
+            const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+            const jsonData = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: "" });
+            parsedData[fileType] = jsonData;
+            if (typeof renderTable === 'function') {
+                renderTable();
+            }
+        };
 
         uploadLabel.addEventListener('dragover', (e) => {
             e.preventDefault();
