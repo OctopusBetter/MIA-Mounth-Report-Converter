@@ -51,6 +51,7 @@
     // =========================================================================
     const startBtn = document.getElementById('mia-auto-export-btn');
     if (startBtn) {
+        unsafeWindow.__MIA_AUTO_EXPORTER_READY__ = true;
         const statusEl = document.getElementById('mia-auto-status');
 
         startBtn.addEventListener('click', () => {

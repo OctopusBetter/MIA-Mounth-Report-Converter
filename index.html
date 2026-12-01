@@ -113,6 +113,16 @@
             }
         };
 
+        document.getElementById('mia-auto-export-btn').addEventListener('click', () => {
+            if (!window.__MIA_AUTO_EXPORTER_READY__) {
+                const statusEl = document.getElementById('mia-auto-status');
+                if (statusEl) {
+                    statusEl.style.color = '#c0392b';
+                    statusEl.textContent = 'Скрипт Tampermonkey не знайдено або вимкнено. Встановіть mia_monthly_auto_exporter.user.js у Tampermonkey та оновіть сторінку.';
+                }
+            }
+        });
+
         uploadLabel.addEventListener('dragover', (e) => {
             e.preventDefault();
             uploadLabel.style.backgroundColor = '#d6eaf8';
