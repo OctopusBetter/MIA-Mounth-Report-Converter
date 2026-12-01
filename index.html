@@ -351,14 +351,21 @@
                 ["r9", "Проведення прийому без запису", "text", "normal", getExtractedVal('zapis', 'Проведення прийому без запису'), 'zapis'],
                 
                 ["r10", "Є графіки", "yes_no", "normal", "ТАК", null],
-                ["r11", "Є графіки з кабінетом", "yes_no", "normal", "НІ", null],
+                ["r11", "Є графіки з кабінетом", "yes_no", "normal", "ТАК", null],
                 
                 ["r12", "Усього прийомів, у т.ч. (Формула)", "formula", "blank", getExtractedVal('priyom', 'Всього прийомів'), 'priyom'],
                 ["r13", "Прийом у клініці", "text", "normal", getExtractedVal('priyom', 'Прийоми'), 'priyom'],
                 ["r14", "Профогляд", "text", "normal", getExtractedVal('priyom', 'Профогляд'), 'priyom'],
                 ["r15", "ЦЛЕК (ЛЕК)", "text", "normal", getExtractedVal('priyom', 'ВЛК'), 'priyom'],
                 
-                ["r16", "Загалом заповнення прийомів (%) (Формула)", "formula", "blank", "", null],
+                ["r16", "Загалом заповнення прийомів (%) (Формула)", "formula", "blank", (
+                    (parseFloat(getExtractedVal('priyom', 'Причини звернення (скарги), %')) || 0) +
+                    (parseFloat(getExtractedVal('priyom', "Об'єктивний огляд, %")) || 0) +
+                    (parseFloat(getExtractedVal('priyom', 'Діагноз, %')) || 0) +
+                    (parseFloat(getExtractedVal('priyom', 'Розширений діагноз, %')) || 0) +
+                    (parseFloat(getExtractedVal('priyom', 'Заключення, %')) || 0) +
+                    (parseFloat(getExtractedVal('priyom', 'Рекомендації, %')) || 0)
+                ) / 6, 'priyom'],
                 ["r17", "Причина звернення (%)", "text", "normal", getExtractedVal('priyom', 'Причини звернення (скарги), %'), 'priyom'],
                 ["r18", "Об'єктивно (%)", "text", "normal", getExtractedVal('priyom', 'Об\'єктивний огляд, %'), 'priyom'],
                 ["r19", "Діагноз (%)", "text", "normal", getExtractedVal('priyom', 'Діагноз, %'), 'priyom'],
@@ -374,7 +381,7 @@
                     (parseFloat(getExtractedVal('ehealth_ext', 'Візуалізація')) || 0), 'ehealth_ext'],
                 ["r27", "Консультацію", "text", "normal", getExtractedVal('ehealth_ext', 'Консультації'), 'ehealth_ext'],
                 ["r28", "Лабораторну діагностику", "text", "normal", getExtractedVal('ehealth_ext', 'Лабораторна діагностика'), 'ehealth_ext'],
-                ["r29", "Лабораторну діагностику (Дублікат)", "text", "normal", "", null],
+                ["r29", "Лабораторну діагностику (Дублікат)", "text", "normal", 0, null],
                 ["r30", "Процедури", "text", "normal", getExtractedVal('ehealth_ext', 'Процедура'), 'ehealth_ext'],
                 ["r31", "Реабілітацію", "text", "normal", getExtractedVal('ehealth_ext', 'Реабілітація'), 'ehealth_ext'],
                 
@@ -388,7 +395,7 @@
                 ["r37", "Реабілітація", "text", "normal", 0, 'unknown'],
                 ["r38", "Стаціонар: Історія хвороби", "text", "normal", 0, 'unknown'],
                 
-                ["r39", "Усього звернень (Формула)", "formula", "blank", "", null],
+                ["r39", "Усього звернень (Формула)", "formula", "blank", 0, null],
                 ["r40", "Нові", "text", "normal", 0, 'unknown'],
                 ["r41", "Госпіталізовано", "text", "normal", 0, 'unknown'],
                 ["r42", "Виписано", "text", "normal", 0, 'unknown'],
@@ -401,13 +408,13 @@
                 ["r49", "МВТН (Стаціонар)", "text", "normal", 0, 'unknown'],
                 ["r50", "Рекомендації", "text", "normal", 0, 'unknown'],
                 
-                ["r51", "Напр. на діагностику (Усього) (Формула)", "formula", "blank", "", null],
+                ["r51", "Напр. на діагностику (Усього) (Формула)", "formula", "blank", 0, null],
                 ["r52", "Візуалізація", "text", "normal", 0, 'unknown'],
                 ["r53", "Діагностична процедура", "text", "normal", 0, 'unknown'],
                 ["r54", "Консультація", "text", "normal", 0, 'unknown'],
                 ["r55", "Лікувально-діагностична процедура", "text", "normal", 0, 'unknown'],
                 
-                ["r56", "Напр. на лаб. діагностику (Усього) (Формула)", "formula", "blank", "", null],
+                ["r56", "Напр. на лаб. діагностику (Усього) (Формула)", "formula", "blank", 0, null],
                 
                 ["r57", "Взаємодія стаціонар-діагностика", "text", "normal", 0, 'unknown'],
                 ["r58", "Взаємодія стаціонар-лабораторія", "text", "normal", 0, 'unknown'],
